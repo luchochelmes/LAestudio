@@ -681,6 +681,14 @@ class Component extends DCLogic {
     return dir < 0 ? out.reverse() : out;
   }
 
+  fiestasWindowDays() {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const fiestasEnd = new Date(2026, 11, 31);
+    const diff = Math.round((fiestasEnd - today) / 86400000) + 1;
+    return Math.max(14, diff);
+  }
+
   bizDaysWindow(calendarDays) {
     const days = this.cfg().days;
     const out = [];
@@ -896,7 +904,7 @@ class Component extends DCLogic {
     const pendH = s.pendHorario || { hourStart: cfg.hourStart, hourEnd: cfg.hourEnd, days: cfg.days, breaks: cfg.breaks };
     const pendG = s.pendGenerales || { nombre: cfg.nombre, alias: cfg.alias };
     if (!s.pendServices) s.pendServices = cfg.services.map(sv => Object.assign({}, sv));
-    const future = this.bizDaysWindow(14);
+    const future = this.bizDaysWindow(this.fiestasWindowDays());
     const cursor = future[Math.min(s.cursor, future.length - 1)] || future[0];
     const cursorKey = key(cursor);
     const bl = k => s.bloqueos[k] || [];

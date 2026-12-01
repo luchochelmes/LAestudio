@@ -526,12 +526,21 @@ class Component extends DCLogic {
     return key >= "2026-12-21" && key <= "2026-12-31";
   }
 
+  fiestasWindowDays() {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const fiestasEnd = new Date(2026, 11, 31);
+    const diff = Math.round((fiestasEnd - today) / 86400000) + 1;
+    return Math.max(14, diff);
+  }
+
   dayList() {
     const days = this.cfg().days;
     const out = [];
     const d = new Date();
     d.setHours(0, 0, 0, 0);
-    for (let i = 0; i < 14; i++) {
+    const span = this.fiestasWindowDays();
+    for (let i = 0; i < span; i++) {
       if (days.indexOf(d.getDay()) > -1) {
         const date = new Date(d);
         out.push({ key: date.toISOString().slice(0, 10), date: date });
