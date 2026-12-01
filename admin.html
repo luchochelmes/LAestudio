@@ -670,12 +670,19 @@ class Component extends DCLogic {
     return out;
   }
 
+  isDayOpen(date, days) {
+    const key = date.toISOString().slice(0, 10);
+    if (key === "2026-12-26") return false;
+    if (key === "2026-12-28") return true;
+    return days.indexOf(date.getDay()) > -1;
+  }
+
   bizDays(from, count, dir) {
     const days = this.cfg().days;
     const out = [], d = new Date(from);
     d.setHours(0, 0, 0, 0);
     while (out.length < count) {
-      if (days.indexOf(d.getDay()) > -1) out.push(new Date(d));
+      if (this.isDayOpen(d, days)) out.push(new Date(d));
       d.setDate(d.getDate() + dir);
     }
     return dir < 0 ? out.reverse() : out;
@@ -695,7 +702,7 @@ class Component extends DCLogic {
     const d = new Date();
     d.setHours(0, 0, 0, 0);
     for (let i = 0; i < calendarDays; i++) {
-      if (days.indexOf(d.getDay()) > -1) out.push(new Date(d));
+      if (this.isDayOpen(d, days)) out.push(new Date(d));
       d.setDate(d.getDate() + 1);
     }
     return out;

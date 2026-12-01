@@ -534,6 +534,13 @@ class Component extends DCLogic {
     return Math.max(14, diff);
   }
 
+  isDayOpen(date, days) {
+    const key = date.toISOString().slice(0, 10);
+    if (key === "2026-12-26") return false;
+    if (key === "2026-12-28") return true;
+    return days.indexOf(date.getDay()) > -1;
+  }
+
   dayList() {
     const days = this.cfg().days;
     const out = [];
@@ -541,7 +548,7 @@ class Component extends DCLogic {
     d.setHours(0, 0, 0, 0);
     const span = this.fiestasWindowDays();
     for (let i = 0; i < span; i++) {
-      if (days.indexOf(d.getDay()) > -1) {
+      if (this.isDayOpen(d, days)) {
         const date = new Date(d);
         out.push({ key: date.toISOString().slice(0, 10), date: date });
       }
