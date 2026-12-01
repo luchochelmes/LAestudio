@@ -144,6 +144,12 @@
 
           <sc-if value="{{ isStep1 }}" hint-placeholder-val="{{ true }}">
             <div style="animation: laFade .35s ease both">
+              <sc-if value="{{ fiestasNotice }}" hint-placeholder-val="{{ false }}">
+                <div style="padding: 18px 22px; border: 2px solid #4E4A46; border-left: 3px solid #C9A97E; background: #1A1A1A; margin-bottom: 28px">
+                  <p style="margin: 0 0 6px; font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; color: #C9A97E">Aviso de fiestas</p>
+                  <p style="margin: 0; font-size: 13.5px; line-height: 1.6; color: #B7B0A6">Del lunes 21 al jueves 31 de diciembre los turnos se confirman abonando el 100 % del corte por adelantado (no el 50 % habitual). Hay que pagar antes de que el turno quede reservado.</p>
+                </div>
+              </sc-if>
               <p style="margin: 0 0 18px; font-size: 11px; letter-spacing: .26em; text-transform: uppercase; color: #C9A97E">Paso 1 · Servicio</p>
               <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 42px">
                 <sc-for list="{{ services }}" as="s" hint-placeholder-count="3">
@@ -180,7 +186,13 @@
 
           <sc-if value="{{ isStep2 }}" hint-placeholder-val="{{ false }}">
             <div style="animation: laFade .35s ease both; max-width: 620px">
-              <p style="margin: 0 0 18px; font-size: 11px; letter-spacing: .26em; text-transform: uppercase; color: #C9A97E">Paso 2 · Seña del 50 %</p>
+              <sc-if value="{{ fiestasNotice }}" hint-placeholder-val="{{ false }}">
+                <div style="padding: 18px 22px; border: 2px solid #4E4A46; border-left: 3px solid #C9A97E; background: #1A1A1A; margin-bottom: 26px">
+                  <p style="margin: 0 0 6px; font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; color: #C9A97E">Aviso de fiestas</p>
+                  <p style="margin: 0; font-size: 13.5px; line-height: 1.6; color: #B7B0A6">Del lunes 21 al jueves 31 de diciembre los turnos se confirman abonando el 100 % del corte por adelantado (no el 50 % habitual). Hay que pagar antes de que el turno quede reservado.</p>
+                </div>
+              </sc-if>
+              <p style="margin: 0 0 18px; font-size: 11px; letter-spacing: .26em; text-transform: uppercase; color: #C9A97E">{{ senaStepTitle }}</p>
               <h3 style="margin: 0 0 30px; font-family: 'Archivo Black', sans-serif; font-weight: 400; font-size: 34px; line-height: 1.1">Transferí la seña para guardar el horario</h3>
 
               <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1px; background: #1E1E1D; border: 2px solid #4E4A46; margin-bottom: 32px">
@@ -221,7 +233,7 @@
                     </div>
                     <button type="button" onClick="{{ copyAlias }}" style="margin-left: auto; padding: 13px 20px; border: 2px solid #363532; background: transparent; color: #C9A97E; border-radius: 2px; font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; cursor: pointer" style-hover="border-color: #C9A97E">{{ copyLabel }}</button>
                   </div>
-                  <p style="margin: 24px 0 0; font-size: 13px; line-height: 1.6; color: #8E8880">El resto lo pagás en el local. Sin la seña el horario sigue disponible para otra persona.</p>
+                  <p style="margin: 24px 0 0; font-size: 13px; line-height: 1.6; color: #8E8880">{{ senaFooterText }}</p>
                 </div>
               </sc-if>
 
@@ -406,6 +418,7 @@ const PRIVACY_PARAS = [
 const TERMS_PARAS = [
   "Al reservar un turno en LBestudio aceptás estas condiciones de uso del sitio y del servicio de reserva online.",
   "Para confirmar un turno es necesario transferir una seña equivalente al 50% del valor del servicio, usando el alias indicado, y enviar el comprobante por WhatsApp. El turno queda confirmado recién cuando LBestudio valida ese comprobante.",
+  "Del lunes 21 al jueves 31 de diciembre, por ser temporada de fiestas, la seña equivale al 100% del valor del servicio. El turno solo queda reservado una vez transferido ese monto completo y enviado el comprobante.",
   "Si necesitás cancelar o reprogramar tu turno, avisanos por WhatsApp con la mayor anticipación posible.",
   "LBestudio se reserva el derecho de reprogramar un turno ante un imprevisto, avisando siempre por WhatsApp a la brevedad.",
   "Los precios publicados pueden actualizarse sin previo aviso; el precio vigente es el que se muestra al momento de reservar.",
@@ -508,6 +521,11 @@ class Component extends DCLogic {
     return out;
   }
 
+  isFiestas(date) {
+    const key = date.toISOString().slice(0, 10);
+    return key >= "2026-12-21" && key <= "2026-12-31";
+  }
+
   dayList() {
     const days = this.cfg().days;
     const out = [];
@@ -608,7 +626,10 @@ class Component extends DCLogic {
       return hh < now.getHours() || (hh === now.getHours() && mm <= now.getMinutes());
     }) : [];
     const taken = busyTimes.concat(fijoTimes, blockedTimes, pastTimes);
-    const senia = svc ? Math.round(svc.price / 2) : 0;
+    const esFiestas = !!(day && this.isFiestas(day.date));
+    const seniaPct = esFiestas ? 100 : 50;
+    const senia = svc ? (esFiestas ? svc.price : Math.round(svc.price / 2)) : 0;
+    const fiestasNotice = days.some(d => this.isFiestas(d.date));
     const dayLabel = day ? DOW[day.date.getDay()] + " " + day.date.getDate() + " de " + MONTH[day.date.getMonth()] : "";
     const turnoLabel = day && s.slot ? dayLabel + ", " + s.slot + " h" : "—";
     const ready1 = !!(svc && s.slot);
@@ -657,7 +678,7 @@ class Component extends DCLogic {
       })),
       steps: [
         { n: "1", title: "Servicio y horario", hint: "Elegís qué querés y a qué hora." },
-        { n: "2", title: "Seña del 50 %", hint: "Transferís al alias que te mostramos." },
+        { n: "2", title: "Seña del " + seniaPct + " %", hint: "Transferís al alias que te mostramos." },
         { n: "3", title: "Comprobante", hint: "Lo enviás por WhatsApp." },
         { n: "4", title: "Confirmación", hint: "Te confirmamos el turno." }
       ].map((st, i) => {
@@ -703,6 +724,11 @@ class Component extends DCLogic {
       svcPrice: svc ? money(svc.price) : "—",
       senia: money(senia),
       seniaLabel: exento ? "Sin seña" : money(senia) + " · declarada",
+      fiestasNotice: fiestasNotice,
+      senaStepTitle: "Paso 2 · Seña del " + seniaPct + " %",
+      senaFooterText: esFiestas
+        ? "Por las fiestas se abona el 100 % por adelantado. Sin el pago el horario sigue disponible para otra persona."
+        : "El resto lo pagás en el local. Sin la seña el horario sigue disponible para otra persona.",
       turnoLabel: turnoLabel,
       alias: cfg.alias,
       nombreNegocio: cfg.nombre,
